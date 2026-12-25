@@ -184,7 +184,7 @@ def odoo(*args, quiet=False):
         env=child_env(),
         text=True,
         stdout=subprocess.PIPE if quiet else None,
-        stderr=subprocess.STDOUT if quiet else None,
+        stderr=subprocess.STDOUT,
     )
     if result.returncode:
         lines = (result.stdout or "").strip().splitlines()

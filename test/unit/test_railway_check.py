@@ -13,6 +13,11 @@ def test_every_phase_passes_against_a_simulated_deployment(monkeypatch, capsys):
         def __init__(self, password=None):
             self.uid = None if password else 2
 
+        def call(self, model, method, *args):
+            if method == "button_immediate_install":
+                events["installed"] = True
+            return [] if events.get("installed") else [7]
+
     def say(text):
         print(text)
         if "now set RESTORE" in text:

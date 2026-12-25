@@ -13,7 +13,8 @@ FOLDER = "odoo-backups/"
 KEPT = "Kept contact"
 NEWER = "Newer contact"
 CONTENT = b"".join(hashlib.sha256(str(n).encode()).digest() for n in range(10_000))
-PHASES = ("first", "restore", "redeploy", "lost")
+PHASES = ("first", "restore", "redeploy", "lost", "apps")
+APPS = ("crm", "sale_management", "account", "stock", "purchase", "project")
 
 
 def say(text):
@@ -114,6 +115,22 @@ def check_lost():
     wait("the named backup is live", lambda: healthy() and not contact(Session(), NEWER))
     assert contact(Session(), KEPT) == CONTENT
     say("PASS a named backup repairs a lost Odoo volume")
+
+
+def missing_apps():
+    return Session().call(
+        "ir.module.module", "search", [["name", "in", APPS], ["state", "!=", "installed"]]
+    )
+
+
+def check_apps():
+    began = time.monotonic()
+    try:
+        Session().call("ir.module.module", "button_immediate_install", missing_apps())
+    except OSError as error:
+        say(f"The install request ended early: {error}")
+    wait("every app is installed", lambda: healthy() and not missing_apps())
+    say(f"PASS {len(APPS)} apps installed in {time.monotonic() - began:.0f} s")
 
 
 def main():

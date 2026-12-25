@@ -74,7 +74,11 @@ def create_database():
     env["SETUP_LOGIN"] = SETTINGS["ODOO_ADMIN_LOGIN"]
     env["SETUP_PASSWORD"] = SETTINGS["ODOO_ADMIN_PASSWORD"]
     env["SETUP_COUNTRY"] = SETTINGS["ODOO_COUNTRY"]
-    result = subprocess.run([sys.executable, "-P", str(APP / "create_database.py")], env=env)
+    result = subprocess.run(
+        [sys.executable, "-P", str(APP / "create_database.py")],
+        env=env,
+        stderr=subprocess.STDOUT,
+    )
     if result.returncode:
         raise Failure("The database could not be created, check ODOO_COUNTRY and the lines above")
     odoo("db", "rename", SETUP, LIVE)
@@ -162,7 +166,9 @@ class Supervisor:
         self.backup = None
 
     def start(self, name, command, env):
-        self.processes[name] = subprocess.Popen(command, env=env)
+        self.processes[name] = subprocess.Popen(
+            command, env=env, stderr=subprocess.STDOUT
+        )
 
     def start_all(self):
         port = 8072 if SETTINGS["ODOO_WORKERS"] else 8069

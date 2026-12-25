@@ -97,7 +97,7 @@ class Session:
             json.dumps({"jsonrpc": "2.0", "method": "call", "params": params}).encode(),
             {"Content-Type": "application/json"},
         )
-        with self.opener.open(request, timeout=60) as answer:
+        with self.opener.open(request, timeout=900) as answer:
             return json.load(answer)
 
     def call(self, model, method, *args, **kwargs):
