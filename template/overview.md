@@ -1,8 +1,8 @@
-# Deploy and Host Odoo 20 with Railway
+# Deploy and Host Odoo 20 + Backups on Railway
 
 Odoo 20 Community is an open-source business suite: CRM, sales, invoicing, stock, purchasing, projects and a website in one place. This template starts it with its own Postgres 18 database, a generated administrator password, a daily backup to a separate bucket, and a restore that takes one variable.
 
-## About Hosting Odoo 20
+## About Hosting Odoo 20 + Backups
 
 Odoo needs a Postgres database, a disk for attachments, and a web server in front of it. This template sets up all three. The first start creates an empty database without demo data and takes a few minutes, including the build. Odoo then answers on your Railway domain.
 
@@ -42,7 +42,7 @@ The template needs two volumes, so the Free plan is too small; use Hobby or high
 - Invoices, purchases and stock in one system
 - A private Odoo for trying version 20 before a move
 
-## Dependencies for Odoo 20 Hosting
+## Dependencies for Odoo 20 + Backups Hosting
 
 - Postgres 18 on Railway's private network
 - One Railway bucket for backups
@@ -59,7 +59,7 @@ The template needs two volumes, so the Free plan is too small; use Hobby or high
 
 **Restore with one variable**
 
-1. Add the variable `RESTORE_BACKUP` to the Odoo service with the value `latest`, or to a file name from the bucket folder `odoo-backups`.
+1. Add the variable `RESTORE_BACKUP` to the Odoo service with the value `latest`, or a file name from the bucket folder `odoo-backups`.
 2. Deploy the change. Look for `Restore OK` or `Restore FAILED` in the log; Odoo's own start-up lines follow it.
 3. Remove the variable and redeploy when you are done.
 
@@ -67,7 +67,7 @@ A value is used once, whether the restore worked or failed. It is then ignored u
 
 **Room for a restore:** the Postgres volume must hold a second database plus up to 1 GB of its write log, and the Odoo volume a second set of attachments. The template checks both first and changes nothing if there is too little. A completely full Postgres volume stops Postgres itself, so enlarge it early.
 
-**Large restores:** a restore that takes longer than the 600 second health check makes the deploy fail. Raise the health check timeout of the Odoo service first.
+**Large restores:** a restore that takes longer than the 600 second health check makes the deploy fail. Raise `RAILWAY_HEALTHCHECK_TIMEOUT_SEC` first.
 
 **Backup by hand:** open the Console tab of the Odoo service, or `railway ssh`, and run `backup-now`.
 
@@ -79,7 +79,7 @@ A value is used once, whether the restore worked or failed. It is then ignored u
 
 **Email:** Railway blocks outgoing SMTP below the Pro plan, so Odoo cannot send invoices or invitations by SMTP on Hobby.
 
-### Why Deploy Odoo 20 on Railway?
+### Why Deploy Odoo 20 + Backups on Railway?
 
 Railway is a singular platform to deploy your infrastructure stack. Railway will host your infrastructure so you don't have to deal with configuration, while allowing you to vertically and horizontally scale it.
 
