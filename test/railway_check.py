@@ -62,8 +62,10 @@ def remove_contact(name):
     files = session.call(
         "ir.attachment", "search", [["res_id", "in", found], ["res_model", "=", "res.partner"]]
     )
-    session.call("ir.attachment", "unlink", files)
-    session.call("res.partner", "unlink", found)
+    if files:
+        session.call("ir.attachment", "unlink", files)
+    if found:
+        session.call("res.partner", "unlink", found)
     assert contact(session, name) is None
 
 
@@ -79,6 +81,7 @@ def check_first():
     answer = websocket_status()
     assert answer == 101, answer
     say("PASS websocket answers 101")
+    remove_contact(KEPT)
     earlier = set(objects())
     add_contact(Session(), KEPT, CONTENT)
     assert contact(Session(), KEPT) == CONTENT

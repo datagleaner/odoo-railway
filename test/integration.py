@@ -119,7 +119,7 @@ def add_contact(session, name, content):
                 "name": f"{name}.bin",
                 "res_model": "res.partner",
                 "res_id": partner,
-                "datas": base64.b64encode(content).decode(),
+                "raw": base64.b64encode(content).decode(),
             }
         ],
     )
@@ -134,9 +134,9 @@ def contact(session, name):
         "ir.attachment",
         "search_read",
         [["res_model", "=", "res.partner"], ["res_id", "=", found[0]]],
-        fields=["datas"],
+        fields=["raw"],
     )
-    return base64.b64decode(files[0]["datas"]) if files else b""
+    return base64.b64decode(files[0]["raw"]["content"]) if files else b""
 
 
 def bucket(code):

@@ -44,7 +44,7 @@ def test_every_phase_passes_against_a_simulated_deployment(monkeypatch, capsys):
     monkeypatch.setattr(check, "objects", lambda: dict(stored))
     monkeypatch.setattr(check, "contact", lambda session, name: contacts.get(name))
     monkeypatch.setattr(check, "add_contact", add_contact)
-    monkeypatch.setattr(check, "remove_contact", contacts.pop)
+    monkeypatch.setattr(check, "remove_contact", lambda name: contacts.pop(name, None))
     monkeypatch.setattr(check.time, "sleep", lambda seconds: None)
     monkeypatch.setattr(check.time, "monotonic", iter(range(5000)).__next__)
     monkeypatch.setitem(check.integration.ENV, "TEST_ADMIN_PASSWORD", "")
