@@ -21,7 +21,7 @@ Odoo needs a Postgres database, a disk for attachments, and a web server in fron
 - Every backup file is opened and checked before it is uploaded.
 - It refuses to start when the database or most attachments have gone missing, and keeps your old backups.
 
-**First login:** open the Odoo service, copy `ODOO_ADMIN_PASSWORD` from Variables, and sign in as `admin`. Changing the variable later does not change the password; do that inside Odoo.
+**First login:** open the Odoo service, copy `ODOO_ADMIN_PASSWORD` from Variables, and sign in as `admin`. Then install CRM, Invoicing or any other app from the Apps screen; none is installed at first. Changing the variable later does not change the password; do that inside Odoo.
 
 **Cost:** Railway bills what you use: $10 per GB of memory, $20 per vCPU, $0.15 per GB of volume and $0.015 per GB in the bucket, all per month. Memory is likely the largest part: each 0.5 GB in use all month is $5. The Hobby plan costs $5 a month and includes $5 of usage.
 
@@ -52,19 +52,19 @@ The template needs two volumes, so the Free plan is too small; use Hobby or high
 
 **Restore with one variable**
 
-1. Set `RESTORE_BACKUP` on the Odoo service to `latest`, or to a file name from the bucket folder `odoo-backups`.
-2. Redeploy. Look for `Restore OK` or `Restore FAILED` in the log; Odoo's own start-up lines follow it.
-3. Empty the variable and redeploy when you are done.
+1. Add the variable `RESTORE_BACKUP` to the Odoo service with the value `latest`, or to a file name from the bucket folder `odoo-backups`.
+2. Deploy the change. Look for `Restore OK` or `Restore FAILED` in the log; Odoo's own start-up lines follow it.
+3. Remove the variable and redeploy when you are done.
 
-A value is used once, whether the restore worked or failed. It is then ignored until you empty the variable, redeploy and set it again, so a redeploy does not repeat an old restore. This is remembered in Postgres and survives a replaced Odoo volume.
+A value is used once, whether the restore worked or failed. It is then ignored until you remove the variable, redeploy and set it again, so a redeploy does not repeat an old restore. This is remembered in Postgres and survives a replaced Odoo volume.
 
 **Room for a restore:** the Postgres volume must hold a second database plus up to 1 GB of its write log, and the Odoo volume a second set of attachments. The template checks both first and changes nothing if there is too little. A completely full Postgres volume stops Postgres itself, so enlarge it early.
 
 **Large restores:** a restore that takes longer than the 600 second health check makes the deploy fail. Raise the health check timeout of the Odoo service first.
 
-**Backup by hand:** open a shell with `railway ssh` and run `backup-now`.
+**Backup by hand:** open the Console tab of the Odoo service, or `railway ssh`, and run `backup-now`.
 
-**Updates:** the Odoo version is pinned to one dated official image in the source repository, and moves only when that repository changes. Run `backup-now` before you take an update.
+**Updates:** the Odoo version is pinned to one dated official image in the source repository, and moves only when that repository changes. A deploy after a variable change also takes the newest commit of that repository. Run `backup-now` before you take an update.
 
 **Your own add-ons:** put each module folder in `/var/lib/odoo/custom-addons` and redeploy. Backups hold the database and attachments, not this folder, so keep a copy of your code.
 

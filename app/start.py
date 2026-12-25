@@ -60,6 +60,8 @@ def write_odoo_conf():
         "http_port = 8069",
         "gevent_port = 8072",
         f"workers = {SETTINGS['ODOO_WORKERS']}",
+        "limit_time_cpu = 900",
+        "limit_time_real = 900",
         "pg_path = /usr/lib/postgresql/18/bin",
     ]
     if has_addons():

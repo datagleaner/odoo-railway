@@ -188,7 +188,8 @@ def odoo(*args, quiet=False):
     )
     if result.returncode:
         lines = (result.stdout or "").strip().splitlines()
-        reason = f": {lines[-1][:300]}" if lines else ""
+        causes = [line for line in lines if line.startswith("pg_dump: error")] or lines[-1:]
+        reason = f": {causes[0][:300]}" if causes else ""
         raise Failure(f"odoo {args[0]} {args[1]} ended with code {result.returncode}{reason}")
 
 

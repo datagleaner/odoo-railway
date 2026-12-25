@@ -31,7 +31,7 @@ Unofficial. Not affiliated with or endorsed by Odoo S.A. Odoo is a trademark of 
 ## Backups
 
 - Files are named `odoo-20.0-YYYYMMDD-HHMMSS.zip` and stored under `odoo-backups/`.
-- The first backup runs about three minutes after Odoo starts, then one a day at `BACKUP_HOUR_UTC`. A failed backup is tried again an hour later and never stops Odoo.
+- The first backup runs about three minutes after Odoo starts, then one a day at `BACKUP_HOUR_UTC`. A failed backup is tried again an hour later and never stops Odoo. A backup that runs while apps are being installed can fail.
 - Each copy is opened and checked before the upload, and its size is compared afterwards. Only then are expired copies removed. Other files in the bucket are never touched, and the newest copy always stays.
 - A backup is refused when more than half of the attachments listed in the database are missing. When any is missing, the backup runs but no old copy is removed.
 - Temporary disk space must hold about twice the attachments plus the database. If it cannot, the backup is refused and the log says how much is missing.
@@ -54,7 +54,11 @@ The restore is refused before step 2 when there is too little room:
 - Odoo volume: a second set of attachments.
 - Temporary disk: the backup file and its unpacked contents.
 
-A value is used once, whether the restore worked or failed. To repeat it, empty the variable, redeploy, and set it again. This is stored in table `odoo_railway_notes` of database `postgres`. A large restore can outlast the 600 second health check, so raise that limit first.
+A value is used once, whether the restore worked or failed. To repeat it, remove the variable, redeploy, and set it again. This is stored in table `odoo_railway_notes` of database `postgres`. A large restore can outlast the 600 second health check, so raise that limit first.
+
+## Health check
+
+Railway keeps asking `/web/health` while the service runs and restarts it when no answer comes. Odoo answers nothing while it installs apps, so Caddy answers 200 after 3 seconds as long as Odoo accepts the connection. If Odoo or Caddy ends, the container ends and Railway restarts it. One request may run for 900 seconds.
 
 ## Lost volumes
 
@@ -68,7 +72,7 @@ Odoo is started only when database `odoo` exists, is set up and has users. Odoo 
 
 ## What was tested
 
-- `test/unit`: 67 tests of the start, backup, restore and check logic with a simulated Odoo, run on 25 December 2026 with Python 3.11.
+- `test/unit`: 68 tests of the start, backup, restore and check logic with a simulated Odoo, run on 25 December 2026 with Python 3.11.
 - `test/local_odoo.py`: last run on 25 December 2026, before the latest changes to `app/start.py` and `app/storage.py`, and not repeated since. It used a Mac without a container, Odoo 20.0 source (module `base` only), Postgres 18 and a simulated S3 server. It covers creating the database, backup, restore, damaged backups, a failed swap and lost volumes.
 - `test/integration.py`: written, not run yet.
 

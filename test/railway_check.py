@@ -1,6 +1,7 @@
 import hashlib
 import os
 import sys
+import threading
 import time
 
 import boto3
@@ -125,12 +126,30 @@ def missing_apps():
 
 def check_apps():
     began = time.monotonic()
+    assert missing_apps(), "the apps are installed already"
+    finished = threading.Event()
+    answers = []
+
+    def watch_health():
+        while True:
+            asked = time.monotonic()
+            answers.append((status("/web/health"), time.monotonic() - asked))
+            if finished.wait(5):
+                break
+
+    watcher = threading.Thread(target=watch_health)
+    watcher.start()
     try:
         Session().call("ir.module.module", "button_immediate_install", missing_apps())
-    except OSError as error:
-        say(f"The install request ended early: {error}")
-    wait("every app is installed", lambda: healthy() and not missing_apps())
+    finally:
+        finished.set()
+        watcher.join()
+    assert not missing_apps()
     say(f"PASS {len(APPS)} apps installed in {time.monotonic() - began:.0f} s")
+    refused = [code for code, _ in answers if code != 200]
+    slowest = max(seconds for _, seconds in answers)
+    assert not refused and slowest < 10, (refused, slowest)
+    say(f"PASS {len(answers)} health checks during the install, slowest {slowest:.1f} s")
 
 
 def main():

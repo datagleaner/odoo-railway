@@ -23,10 +23,23 @@
 		}
 	}
 
+	handle /web/health {
+		reverse_proxy 127.0.0.1:8069 {
+			transport http {
+				dial_timeout 2s
+				response_header_timeout 3s
+			}
+		}
+	}
+
 	handle {
 		reverse_proxy 127.0.0.1:8069 {
 			header_up X-Forwarded-Host {host}
 			header_up X-Forwarded-For {client_ip}
 		}
+	}
+
+	handle_errors 504 {
+		respond /web/health 200
 	}
 }

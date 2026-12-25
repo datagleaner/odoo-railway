@@ -1,10 +1,13 @@
 import configparser
+import os
 
 import pytest
 from conftest import ENV
 
 import common
 import start
+
+REAL_ODOO = common.odoo
 
 
 @pytest.mark.parametrize(
@@ -40,6 +43,7 @@ def test_config_is_private_and_complete(world):
     options = dict(parser.items("options"))
     assert options["admin_passwd"] == ENV["ODOO_MASTER_PASSWORD"]
     assert options["list_db"] == "False" and options["dbfilter"] == "^odoo$"
+    assert options["limit_time_real"] == options["limit_time_cpu"] == "900"
     assert "addons_path" not in options
     addon = start.ADDONS / "shop"
     addon.mkdir(parents=True)
@@ -59,3 +63,17 @@ def test_odoo_never_receives_bucket_or_admin_secrets(world, monkeypatch):
 def test_log_hides_secrets(world, capsys):
     common.log(f"error with {ENV['PGPASSWORD']}\nand {ENV['SECRET_ACCESS_KEY']}")
     assert capsys.readouterr().out == "[odoo-railway] error with *** and ***\n"
+
+
+def test_failed_dump_reports_the_reason_of_pg_dump(world, monkeypatch, tmp_path):
+    fake = tmp_path / "odoo"
+    fake.write_text(
+        "#!/bin/sh\n"
+        "echo 'pg_dump: error: query failed: ERROR: relation is gone' >&2\n"
+        "echo 'subprocess.CalledProcessError: Command returned 1' >&2\n"
+        "exit 1\n"
+    )
+    fake.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    with pytest.raises(common.Failure, match="relation is gone"):
+        REAL_ODOO("db", "dump", "odoo", "copy.zip", quiet=True)
