@@ -74,7 +74,17 @@ Odoo is started only when database `odoo` exists, is set up and has users. Odoo 
 
 - `test/unit`: 68 tests of the start, backup, restore and check logic with a simulated Odoo, run on 25 December 2026 with Python 3.11.
 - `test/local_odoo.py`: last run on 25 December 2026, before the latest changes to `app/start.py` and `app/storage.py`, and not repeated since. It used a Mac without a container, Odoo 20.0 source (module `base` only), Postgres 18 and a simulated S3 server. It covers creating the database, backup, restore, damaged backups, a failed swap and lost volumes.
+- On Railway, 25 December 2026, with `test/railway_check.py` against the public address of a deployment with 1 GB of memory per service and a Railway bucket:
+  - login with the generated password works, admin/admin is refused, the database manager and selector answer 404, the websocket answers 101
+  - a contact with a 320 KB attachment was created, the automatic first backup reached the bucket, the contact was deleted, and `RESTORE_BACKUP=latest` brought both back byte for byte
+  - a redeploy with the variable still set kept newer data
+  - with the Odoo volume wiped, the service refused to start and named the reason; naming a backup file repaired it
+  - six apps (CRM, Sales, Invoicing, Inventory, Purchase, Project) installed in one request of 102 seconds while the health check kept answering. An earlier version was restarted by Railway during this install; that is why Caddy answers the health check
+  - `backup-now` from the Console works. It failed once while the apps were being installed
+  - a backup with these six apps installed was restored by name
+  - login, attachment and websocket also work with `ODOO_WORKERS=2`
 - `test/integration.py`: written, not run yet.
+- Not tested: databases larger than a few MB, a full volume on Railway and many users at once.
 
 ## Limits
 

@@ -4,7 +4,7 @@ Odoo 20 Community is an open-source business suite: CRM, sales, invoicing, stock
 
 ## About Hosting Odoo 20
 
-Odoo needs a Postgres database, a disk for attachments, and a web server in front of it. This template sets up all three. The first start creates an empty database without demo data and can take several minutes. Odoo then answers on your Railway domain.
+Odoo needs a Postgres database, a disk for attachments, and a web server in front of it. This template sets up all three. The first start creates an empty database without demo data and takes a few minutes, including the build. Odoo then answers on your Railway domain.
 
 **What this template does**
 
@@ -23,7 +23,14 @@ Odoo needs a Postgres database, a disk for attachments, and a web server in fron
 
 **First login:** open the Odoo service, copy `ODOO_ADMIN_PASSWORD` from Variables, and sign in as `admin`. Then install CRM, Invoicing or any other app from the Apps screen; none is installed at first. Changing the variable later does not change the password; do that inside Odoo.
 
-**Cost:** Railway bills what you use: $10 per GB of memory, $20 per vCPU, $0.15 per GB of volume and $0.015 per GB in the bucket, all per month. Memory is likely the largest part: each 0.5 GB in use all month is $5. The Hobby plan costs $5 a month and includes $5 of usage.
+**Cost:** Railway bills what you use: $10 per GB of memory, $20 per vCPU, $0.15 per GB of volume and $0.015 per GB in the bucket, all per month. Memory is the largest part. Measured on Railway on 25 December 2026, without users:
+
+| State | Odoo | Postgres | Memory cost a month |
+|---|---|---|---|
+| No app installed | 0.16 GB | 0.22 GB | about $4 |
+| CRM, Sales, Invoicing, Inventory, Purchase and Project installed | 0.19 GB | 0.35 GB | about $5.50 |
+
+CPU was close to zero when idle. Users, more data and `ODOO_WORKERS` add to this; two workers took about 0.2 GB more. The Hobby plan costs $5 a month and includes $5 of usage.
 
 Each daily backup is also billed as upload, at $0.05 per GB, and about 14 copies stay in the bucket. For a 1 GB backup that is about $1.50 of upload and $0.21 of storage a month. Set `BACKUP_KEEP_DAYS` lower to store fewer copies.
 
