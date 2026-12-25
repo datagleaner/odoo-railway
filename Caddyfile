@@ -1,0 +1,32 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		trusted_proxies static private_ranges 100.64.0.0/10
+		trusted_proxies_strict
+		client_ip_headers X-Real-IP X-Forwarded-For
+	}
+}
+
+:{$PORT} {
+	@manager path /web/database /web/database/*
+	handle @manager {
+		respond 404
+	}
+
+	@websocket path /websocket /websocket/*
+	handle @websocket {
+		reverse_proxy 127.0.0.1:{$WEBSOCKET_PORT} {
+			header_up X-Forwarded-Host {host}
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:8069 {
+			header_up X-Forwarded-Host {host}
+			header_up X-Forwarded-For {client_ip}
+		}
+	}
+}

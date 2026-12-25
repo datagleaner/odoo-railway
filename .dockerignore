@@ -1,0 +1,7 @@
+*
+!Caddyfile
+!app/*.py
+!entrypoint.sh
+!backup-now
+!LICENSE
+!licences/*.txt

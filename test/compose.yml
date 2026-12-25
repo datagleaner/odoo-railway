@@ -1,0 +1,43 @@
+name: odoo-railway-test
+services:
+  postgres:
+    image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${TEST_PG_PASSWORD:?}
+      POSTGRES_DB: postgres
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres:/var/lib/postgresql/data
+  s3:
+    image: motoserver/moto:5.2.7@sha256:9d6a02f85c40484818cece7a5f54cb27ca4a5eabcfe395c8da1462dcd4997219
+  odoo:
+    image: ${TEST_IMAGE:?}
+    depends_on: [postgres, s3]
+    ports:
+      - 127.0.0.1:28418:8080
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: odoo
+      PGPASSWORD: ${TEST_PG_PASSWORD:?}
+      ODOO_ADMIN_LOGIN: admin
+      ODOO_ADMIN_PASSWORD: ${TEST_ADMIN_PASSWORD:?}
+      ODOO_MASTER_PASSWORD: ${TEST_MASTER_PASSWORD:?}
+      ODOO_COUNTRY: ""
+      ODOO_WORKERS: ${TEST_WORKERS:-0}
+      BACKUP_KEEP_DAYS: "14"
+      ALLOW_MISSING_FILES: ""
+      RESTORE_BACKUP: ${TEST_RESTORE:-}
+      BUCKET: backups
+      ENDPOINT: ${TEST_ENDPOINT:-http://s3:5000}
+      REGION: us-east-1
+      ACCESS_KEY_ID: ${TEST_KEY_ID:?}
+      SECRET_ACCESS_KEY: ${TEST_KEY_SECRET:?}
+      S3_ADDRESSING_STYLE: path
+      PORT: "8080"
+    volumes:
+      - odoo:/var/lib/odoo
+volumes:
+  postgres:
+  odoo:

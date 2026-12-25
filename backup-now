@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+export HOME=/var/lib/odoo
+if [ "$(id -u)" = 0 ]; then
+    exec setpriv --reuid=odoo --regid=odoo --init-groups --no-new-privs \
+        python3 /opt/odoo-railway/backup.py
+fi
+exec python3 /opt/odoo-railway/backup.py
