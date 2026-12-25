@@ -69,7 +69,7 @@ Odoo is started only when database `odoo` exists, is set up and has users. Odoo 
 ## What was tested
 
 - `test/unit`: 67 tests of the start, backup, restore and check logic with a simulated Odoo, run on 25 December 2026 with Python 3.11.
-- `test/local_odoo.py`: run on 25 December 2026 on a Mac without a container, with Odoo 20.0 source (module `base` only), Postgres 18 and a simulated S3 server. It covers creating the database, backup, restore, damaged backups, a failed swap and lost volumes.
+- `test/local_odoo.py`: last run on 25 December 2026, before the latest changes to `app/start.py` and `app/storage.py`, and not repeated since. It used a Mac without a container, Odoo 20.0 source (module `base` only), Postgres 18 and a simulated S3 server. It covers creating the database, backup, restore, damaged backups, a failed swap and lost volumes.
 - `test/integration.py`: written, not run yet.
 
 ## Limits
